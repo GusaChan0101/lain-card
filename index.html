@@ -63,6 +63,12 @@
     font-family:'Share Tech Mono',monospace;font-size:12px;line-height:1.5;color:rgba(143,124,94,.12);
     white-space:pre;pointer-events:none;overflow:hidden;text-shadow:0 0 2px rgba(209,26,33,.08)}
   @media(max-width:820px){#bgcode{display:none}}
+  /* vulto autoral (não é a personagem) emergindo à esquerda */
+  .navi{position:absolute;left:2%;bottom:0;height:82%;width:auto;z-index:1;opacity:.17;pointer-events:none;
+    mix-blend-mode:screen;filter:drop-shadow(0 0 22px rgba(209,26,33,.22));animation:naviflick 7s ease-in-out infinite}
+  @keyframes naviflick{0%,100%{opacity:.17}46%{opacity:.14}50%{opacity:.21}54%{opacity:.12}}
+  @media(max-width:820px){.navi{opacity:.1;left:-8%;height:70%}}
+  @media(prefers-reduced-motion:reduce){.navi{animation:none}}
 
   /* ---------- entry gate ---------- */
   #gate{position:fixed;inset:0;z-index:60;background:#060403;display:flex;flex-direction:column;
@@ -198,6 +204,19 @@
   <div class="wires"></div>
   <div class="poles"></div>
   <canvas id="bgfx"></canvas>
+  <svg class="navi" viewBox="0 0 360 520" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <defs>
+      <linearGradient id="ng" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e4cfa6" stop-opacity=".95"/>
+        <stop offset=".5" stop-color="#c0937f" stop-opacity=".8"/>
+        <stop offset="1" stop-color="#d11a21" stop-opacity=".5"/>
+      </linearGradient>
+    </defs>
+    <g fill="url(#ng)">
+      <path d="M180 36 C126 36 96 84 96 146 C96 182 108 212 132 232 C118 240 108 252 104 268 C104 280 112 290 124 294 C156 282 204 282 236 294 C248 290 256 280 256 268 C252 252 242 240 228 232 C252 212 264 182 264 146 C264 84 234 36 180 36 Z"/>
+      <path d="M150 286 C150 306 142 320 128 330 C64 352 24 406 16 472 L16 520 L344 520 L344 472 C336 406 296 352 232 330 C218 320 210 306 210 286 C190 296 170 296 150 286 Z"/>
+    </g>
+  </svg>
   <pre id="bgcode"></pre>
   <div class="vig"></div>
 </div>
