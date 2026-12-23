@@ -280,6 +280,7 @@
          para "duvet.mp3". Sem arquivo, toca o ambiente da Wired.
          ========================================================= -->
     <audio id="audio" preload="none"></audio>
+    <div id="ytmount" style="position:absolute;width:1px;height:1px;left:-9999px;top:-9999px;overflow:hidden" aria-hidden="true"></div>
     <div class="player">
       <div class="cover" id="cover">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>
@@ -336,6 +337,7 @@
      EDITE AQUI — seus dados
      ========================================================= */
   var AVATAR_URL = "";          // link de uma imagem sua (deixe "" para usar o Discord/emblema)
+  var YOUTUBE_ID = "s0NME1GfbIc"; // vídeo do YouTube p/ o player (bôa — duvet oficial). "" desliga e usa o ambiente da Wired.
   var TRACK_SRC  = "";          // "duvet.mp3" para a música de verdade; "" usa o ambiente da Wired
   var DISCORD_ID = "237708736431390720";  // seu ID do Discord p/ avatar + status ao vivo (precisa estar em discord.gg/lanyard)
   /* ========================================================= */
@@ -411,6 +413,7 @@
   var audio=document.getElementById('audio');
   if(TRACK_SRC){ audio.src=TRACK_SRC; }
   var hasReal=!!TRACK_SRC;
+  var hasYT=!!YOUTUBE_ID, yt=null, ytReady=false, ytTimer=null;
 
   var playBtn=document.getElementById('play'), icon=document.getElementById('icon'),
       cover=document.getElementById('cover'), pfill=document.getElementById('pfill'),
@@ -453,13 +456,25 @@
 
   function setIcon(p){ icon.innerHTML = p ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>'; }
 
+  function startYTtick(){
+    if(ytTimer) return;
+    ytTimer=setInterval(function(){
+      if(yt&&ytReady&&yt.getDuration){ var du=yt.getDuration()||0; if(du){ setFill(yt.getCurrentTime()/du); curEl.textContent=fmt(yt.getCurrentTime()); durEl.textContent=fmt(du); } }
+    },500);
+  }
+  function stopYTtick(){ if(ytTimer){ clearInterval(ytTimer); ytTimer=null; } }
+
   function play(){
     playing=true; setIcon(true); cover.classList.add('playing');
-    if(hasReal){ audio.volume=vLevel; audio.play().catch(function(){}); } else { startSyn(); }
+    if(hasYT){ if(ytReady&&yt){ yt.setVolume(Math.round(vLevel*100)); yt.playVideo(); startYTtick(); } }
+    else if(hasReal){ audio.volume=vLevel; audio.play().catch(function(){}); }
+    else { startSyn(); }
   }
   function pause(){
     playing=false; setIcon(false); cover.classList.remove('playing');
-    if(hasReal){ audio.pause(); } else { stopSyn(); }
+    if(hasYT){ if(ytReady&&yt){ yt.pauseVideo(); } stopYTtick(); }
+    else if(hasReal){ audio.pause(); }
+    else { stopSyn(); }
   }
   playBtn.addEventListener('click',function(){ playing?pause():play(); });
 
@@ -472,15 +487,44 @@
 
   pbar.addEventListener('click',function(e){
     var r=pbar.getBoundingClientRect(), p=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
-    if(hasReal&&audio.duration){ audio.currentTime=p*audio.duration; }
+    if(hasYT&&ytReady&&yt&&yt.getDuration()){ yt.seekTo(p*yt.getDuration(),true); setFill(p); }
+    else if(hasReal&&audio.duration){ audio.currentTime=p*audio.duration; }
     else { synPos=p*SYN_DUR; curEl.textContent=fmt(synPos); setFill(p); }
   });
 
   vol.addEventListener('input',function(){
     vLevel=vol.value/100;
+    if(hasYT&&ytReady&&yt){ yt.setVolume(Math.round(vLevel*100)); }
     if(hasReal){ audio.volume=vLevel; }
     if(nodes){ nodes.master.gain.value=vLevel*0.5; }
   });
+
+  /* ---------- YouTube IFrame API (fonte licenciada p/ o Duvet) ---------- */
+  function initYT(){
+    if(!hasYT) return;
+    var prev=window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady=function(){
+      if(typeof prev==='function'){ try{ prev(); }catch(e){} }
+      yt=new YT.Player('ytmount',{
+        videoId:YOUTUBE_ID,
+        playerVars:{controls:0,disablekb:1,modestbranding:1,rel:0,playsinline:1},
+        events:{
+          'onReady':function(){ ytReady=true; yt.setVolume(Math.round(vLevel*100)); var du=yt.getDuration&&yt.getDuration(); if(du) durEl.textContent=fmt(du); if(playing){ yt.playVideo(); startYTtick(); } },
+          'onStateChange':function(ev){
+            if(ev.data===YT.PlayerState.ENDED){ playing=false; setIcon(false); cover.classList.remove('playing'); stopYTtick(); setFill(0); curEl.textContent='0:00'; }
+            else if(ev.data===YT.PlayerState.PLAYING){ playing=true; setIcon(true); cover.classList.add('playing'); startYTtick(); }
+            else if(ev.data===YT.PlayerState.PAUSED){ playing=false; setIcon(false); cover.classList.remove('playing'); stopYTtick(); }
+          }
+        }
+      });
+    };
+    if(window.YT&&window.YT.Player){ window.onYouTubeIframeAPIReady(); }
+    else if(!document.getElementById('yt-iframe-api')){
+      var tag=document.createElement('script'); tag.id='yt-iframe-api'; tag.src='https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+  }
+  initYT();
 
   /* ---------- presença do Discord (Lanyard) ---------- */
   function statusInfo(s){
