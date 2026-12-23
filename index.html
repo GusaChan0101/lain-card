@@ -398,6 +398,7 @@
     gate.style.opacity='0';
     setTimeout(function(){ gate.style.display='none'; stage.classList.add('in'); },600);
     gate.removeEventListener('click',enter);
+    if(!playing){ play(); }   // começa a música já no clique (gesto do usuário libera o áudio)
   }
   gate.addEventListener('click',enter);
 
