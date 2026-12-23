@@ -3,7 +3,7 @@
 # ---------- build do site ----------
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
-RUN corepack enable
+RUN npm install -g pnpm@12.29.0
 COPY web/package.json web/pnpm-lock.yaml ./web/
 RUN cd web && pnpm install --frozen-lockfile
 COPY web ./web
