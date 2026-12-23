@@ -1,0 +1,25 @@
+name: deploy
+
+# CI/CD: a cada push na main, aciona o redeploy no Dokploy via webhook.
+# Configure o secret DOKPLOY_WEBHOOK_URL no repo (Settings > Secrets and variables > Actions)
+# com a URL de webhook que o Dokploy gera para a aplicação.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Acionar deploy no Dokploy
+        env:
+          WEBHOOK: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::warning::DOKPLOY_WEBHOOK_URL ainda não configurado — pulando o trigger."
+            exit 0
+          fi
+          echo "Acionando deploy no Dokploy..."
+          curl -fsSL -X POST "$WEBHOOK"
+          echo "OK."
