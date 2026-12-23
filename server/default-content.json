@@ -1,0 +1,33 @@
+{
+  "profile": {
+    "siteTitle": "lain",
+    "name": "lain",
+    "handle": "8m75",
+    "discordId": "237708736431390720",
+    "avatar": "/avatar.webp",
+    "bio": {
+      "pt": "e você não está sozinho. presente dia, presente tempo. eu vivo na Wired — entre fios, protocolos e o barulho do mundo conectado. se você se lembra de mim, então eu existo.",
+      "en": "and you aren't alone. present day, present time. i live in the Wired — between wires, protocols and the noise of the connected world. if you remember me, then i exist."
+    },
+    "timeZone": "America/Sao_Paulo",
+    "timeZoneLabel": { "pt": "Horário de Brasília", "en": "Brasília time" }
+  },
+  "background": { "video": "/background.mp4", "poster": "/background-poster.jpg" },
+  "music": null,
+  "links": [
+    { "id": "discord", "label": { "pt": "Copiar usuário do Discord", "en": "Copy Discord username" }, "tip": { "pt": "Discord", "en": "Discord" }, "action": "copy", "value": "8m75", "brand": "#5865f2" },
+    { "id": "github", "label": { "pt": "GitHub", "en": "GitHub" }, "action": "link", "value": "https://github.com/GusaChan0101", "brand": "#f0f6fc" }
+  ],
+  "projects": [
+    {
+      "id": "exemplo",
+      "title": "meu-projeto",
+      "role": { "pt": "Projeto", "en": "Project" },
+      "year": "2026",
+      "summary": { "pt": "Edite isto no painel admin — adicione seus projetos reais aqui.", "en": "Edit this in the admin panel — add your real projects here." },
+      "stack": ["TypeScript"],
+      "href": "https://github.com/GusaChan0101",
+      "accent": "#79c6c9"
+    }
+  ]
+}

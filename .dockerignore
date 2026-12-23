@@ -1,5 +1,9 @@
 .git
 .github
-Dockerfile
-.dockerignore
 README.md
+web/node_modules
+web/dist
+**/node_modules
+wired.mp4
+wired-poster.jpg
+index.html

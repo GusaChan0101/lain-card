@@ -1,37 +1,56 @@
 # lain // present day
 
-Cartão de perfil (biolink) com estética *Serial Experiments Lain* — fundo CRT/glitch,
-relógio ao vivo, player de música, presença do Discord em tempo real e painel de projetos.
+Biolink/perfil no estilo *sword.wtf* (base cedida pelo autor, sem os dados pessoais dele),
+re-montado como app próprio com **painel admin** para editar o conteúdo.
 
-Página única e estática (`index.html`), sem build. Deploy no Dokploy via Docker (nginx).
+- **Site:** https://lain.devshy.ru
+- **Painel admin:** https://lain.devshy.ru/p-d11a9181f9e2  (login via Discord, travado no seu ID)
 
-## Configuração
+## Estrutura
 
-No topo do `<script>` em `index.html`:
-
-| Variável      | O que faz                                                                 |
-|---------------|---------------------------------------------------------------------------|
-| `AVATAR_URL`  | Link de uma imagem de avatar. Vazio = usa o avatar do Discord ou o emblema.|
-| `TRACK_SRC`   | Caminho de um `.mp3` para o player. Vazio = ambiente sintetizado da Wired. |
-| `DISCORD_ID`  | Seu ID do Discord. Puxa avatar + status ao vivo via [Lanyard](https://github.com/Phineas/lanyard). |
-
-> Para o Discord ao vivo funcionar, entre no servidor **discord.gg/lanyard** (é como a API lê sua presença).
-
-## Rodar local
-
-```bash
-docker build -t lain-card .
-docker run --rm -p 8080:80 lain-card
-# abre http://localhost:8080
+```
+web/        SPA em React + Vite (o visual)
+  src/      componentes, content.ts (padrão/fallback do conteúdo)
+server/     servidor Node (sem deps): serve o site + API + admin
+  index.js
+  default-content.json   conteúdo padrão (editável pelo admin)
+Dockerfile  build do SPA + runtime Node + cloudflared (túnel)
 ```
 
-## Deploy (Dokploy)
+O conteúdo editável (perfil, bio, links, projetos, fundo, música) vive em `/data/content.json`
+(preenchido pelo admin). O site carrega de `/api/content`; se faltar, usa o padrão.
 
-- Aplicação do tipo **Dockerfile** apontando para este repositório.
-- Domínio: `lain.devshy.ru` (Let's Encrypt), porta `80`.
-- CI/CD: o workflow `.github/workflows/deploy.yml` aciona o redeploy a cada push na `main`
-  (configure o secret `DOKPLOY_WEBHOOK_URL`).
+## Variáveis de ambiente (no Dokploy)
 
----
+| Var | Para quê |
+|-----|----------|
+| `CLOUDFLARE_TUNNEL_TOKEN` | túnel Cloudflare (já configurado) |
+| `ADMIN_PATH` | caminho do painel (ex.: `/p-d11a9181f9e2`) |
+| `ADMIN_DISCORD_ID` | só esse ID do Discord entra no admin |
+| `PUBLIC_ORIGIN` | `https://lain.devshy.ru` (usado no redirect do OAuth) |
+| `SESSION_SECRET` | assina o cookie de sessão |
+| `DISCORD_CLIENT_ID` | **você cria** (veja abaixo) |
+| `DISCORD_CLIENT_SECRET` | **você cria** (veja abaixo) |
 
-Créditos: inspirado na estética de *Serial Experiments Lain*. Arte e áudio do cartão são originais.
+## Ligar o login do admin (Discord OAuth)
+
+1. https://discord.com/developers/applications → **New Application**.
+2. Em **OAuth2** → copie o **Client ID** e gere o **Client Secret**.
+3. Em **OAuth2 → Redirects**, adicione exatamente:
+   `https://lain.devshy.ru/p-d11a9181f9e2/callback`
+4. No Dokploy (app `lain-card`), defina `DISCORD_CLIENT_ID` e `DISCORD_CLIENT_SECRET` e **redeploy**.
+5. Acesse o painel, clique para entrar com Discord. Só o seu ID (`ADMIN_DISCORD_ID`) é aceito.
+
+Enquanto não configurar, o site funciona normal; só o `/p-...` responde "OAuth não configurado".
+
+## Persistência
+
+Para o conteúdo sobreviver a redeploys, monte um volume em `/data` no Dokploy.
+Sem volume, o site funciona e o admin salva em memória (zera no próximo deploy de código).
+
+## Dev local
+
+```
+cd web && pnpm install && pnpm build
+cd .. && PUBLIC_ORIGIN=http://localhost:8791 PORT=8791 ADMIN_PATH=/p-d11a9181f9e2 node server/index.js
+```
