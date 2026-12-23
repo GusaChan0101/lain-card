@@ -578,19 +578,34 @@
   "use strict";
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // bloco de "código" estático ao fundo (asm fictício, não copia o wallpaper)
+  // código digitando-se ao fundo (asm fictício, tema Wired; texto autoral)
   var pre=document.getElementById('bgcode');
   if(pre){
     var OP=['mov','push','pop','syscall','call','ret','jmp','add','sub','xor','lea','cmp','jnz','int','and','or','shl','shr'];
     var RG=['rax','rbx','rcx','rdx','rsi','rdi','rbp','rsp','r8','r9','r10','sex','aux','sev','nav'];
+    var HDR=['; Process Control Block','; Task Scheduler','init_memory_manager:','load_io_drivers:','schedule:','; present day, present time','; close the world','; layer_13 :: the wired'];
     function hx(){ var s='0x',n=Math.floor(Math.random()*8+4); for(var i=0;i<n;i++) s+='0123456789abcdef'[Math.floor(Math.random()*16)]; return s; }
     function ln(){
       var r=Math.random();
-      if(r<0.09) return '';
-      if(r<0.17) return '; '+['Process Control Block','Task Scheduler','init_memory_manager','load_io_drivers','present day, present time','close the world','layer_13'][Math.floor(Math.random()*7)];
+      if(r<0.10) return '';
+      if(r<0.18) return HDR[Math.floor(Math.random()*HDR.length)];
       return OP[Math.floor(Math.random()*OP.length)]+'   '+RG[Math.floor(Math.random()*RG.length)]+', '+(Math.random()<0.5?RG[Math.floor(Math.random()*RG.length)]:hx());
     }
-    var arr=[]; for(var i=0;i<48;i++) arr.push(ln()); pre.textContent=arr.join('\n');
+    function block(){ var a=[],n=36+Math.floor(Math.random()*12); for(var i=0;i<n;i++) a.push(ln()); return a.join('\n'); }
+    if(reduce){ pre.textContent=block(); }
+    else {
+      var target=block(), pos=0;
+      (function type(){
+        if(pos<=target.length){
+          pre.textContent=target.slice(0,pos)+'\u258b';
+          pos+=1+Math.floor(Math.random()*3);
+          setTimeout(type, 16+Math.random()*26);
+        } else {
+          pre.textContent=target;
+          setTimeout(function(){ target=block(); pos=0; type(); }, 2600);
+        }
+      })();
+    }
   }
 
   var c=document.getElementById('bgfx'); if(!c) return;
