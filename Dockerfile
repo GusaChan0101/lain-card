@@ -9,8 +9,11 @@ RUN apk add --no-cache wget ca-certificates \
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-# site estático (adicione aqui outros assets, ex.: COPY duvet.mp3 /usr/share/nginx/html/)
+# site estático
 COPY index.html /usr/share/nginx/html/index.html
+# fundo em vídeo licenciado (Pixabay Content License) + poster
+COPY wired.mp4 /usr/share/nginx/html/wired.mp4
+COPY wired-poster.jpg /usr/share/nginx/html/wired-poster.jpg
 
 EXPOSE 80
 ENTRYPOINT ["/entrypoint.sh"]

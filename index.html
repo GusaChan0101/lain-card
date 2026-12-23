@@ -57,12 +57,10 @@
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
     animation:grain .4s steps(3) infinite;}
   @keyframes grain{to{transform:translate(6%,4%)}}
-  /* fundo animado autoral: estrelas + wireframe + código asm estático */
-  #bgfx{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
-  #bgcode{position:absolute;top:3%;right:3%;max-width:40%;max-height:92%;margin:0;z-index:1;
-    font-family:'Share Tech Mono',monospace;font-size:12px;line-height:1.5;color:rgba(143,124,94,.12);
-    white-space:pre;pointer-events:none;overflow:hidden;text-shadow:0 0 2px rgba(209,26,33,.08)}
-  @media(max-width:820px){#bgcode{display:none}}
+  /* fundo em vídeo licenciado (Pixabay Content License) */
+  .bgvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:.55;
+    filter:saturate(.8) contrast(1.05)}
+  @media(prefers-reduced-motion:reduce){.bgvid{opacity:.4}}
   /* vulto autoral (não é a personagem) emergindo à esquerda */
   .navi{position:absolute;left:2%;bottom:0;height:85%;width:auto;z-index:1;opacity:.42;pointer-events:none;
     mix-blend-mode:screen;filter:drop-shadow(0 0 26px rgba(209,26,33,.3)) contrast(1.1);animation:naviflick 7s ease-in-out infinite}
@@ -203,7 +201,9 @@
 <div class="bg">
   <div class="wires"></div>
   <div class="poles"></div>
-  <canvas id="bgfx"></canvas>
+  <video class="bgvid" autoplay muted loop playsinline preload="metadata" poster="/wired-poster.jpg">
+    <source src="/wired.mp4" type="video/mp4">
+  </video>
   <svg class="navi" viewBox="0 0 360 520" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
     <defs>
       <linearGradient id="ng" x1="0" y1="0" x2="0" y2="1">
@@ -217,7 +217,6 @@
       <path d="M150 286 C150 306 142 320 128 330 C64 352 24 406 16 472 L16 520 L344 520 L344 472 C336 406 296 352 232 330 C218 320 210 306 210 286 C190 296 170 296 150 286 Z"/>
     </g>
   </svg>
-  <pre id="bgcode"></pre>
   <div class="vig"></div>
 </div>
 <div class="noise"></div>
@@ -589,72 +588,6 @@
     }).catch(function(){});
   }
   loadDiscord(); setInterval(loadDiscord,30000);
-})();
-</script>
-<script>
-/* ---------- fundo animado autoral (estrelas + wireframe + código asm) ---------- */
-(function(){
-  "use strict";
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // código digitando-se ao fundo (asm fictício, tema Wired; texto autoral)
-  var pre=document.getElementById('bgcode');
-  if(pre){
-    var OP=['mov','push','pop','syscall','call','ret','jmp','add','sub','xor','lea','cmp','jnz','int','and','or','shl','shr'];
-    var RG=['rax','rbx','rcx','rdx','rsi','rdi','rbp','rsp','r8','r9','r10','sex','aux','sev','nav'];
-    var HDR=['; Process Control Block','; Task Scheduler','init_memory_manager:','load_io_drivers:','schedule:','; present day, present time','; close the world','; layer_13 :: the wired'];
-    function hx(){ var s='0x',n=Math.floor(Math.random()*8+4); for(var i=0;i<n;i++) s+='0123456789abcdef'[Math.floor(Math.random()*16)]; return s; }
-    function ln(){
-      var r=Math.random();
-      if(r<0.10) return '';
-      if(r<0.18) return HDR[Math.floor(Math.random()*HDR.length)];
-      return OP[Math.floor(Math.random()*OP.length)]+'   '+RG[Math.floor(Math.random()*RG.length)]+', '+(Math.random()<0.5?RG[Math.floor(Math.random()*RG.length)]:hx());
-    }
-    function block(){ var a=[],n=36+Math.floor(Math.random()*12); for(var i=0;i<n;i++) a.push(ln()); return a.join('\n'); }
-    if(reduce){ pre.textContent=block(); }
-    else {
-      var target=block(), pos=0;
-      (function type(){
-        if(pos<=target.length){
-          pre.textContent=target.slice(0,pos)+'\u258b';
-          pos+=1+Math.floor(Math.random()*3);
-          setTimeout(type, 16+Math.random()*26);
-        } else {
-          pre.textContent=target;
-          setTimeout(function(){ target=block(); pos=0; type(); }, 2600);
-        }
-      })();
-    }
-  }
-
-  var c=document.getElementById('bgfx'); if(!c) return;
-  var ctx=c.getContext('2d'), W=0,H=0, DPR=Math.min(window.devicePixelRatio||1,2), stars=[];
-  function resize(){
-    W=c.width=Math.floor(innerWidth*DPR); H=c.height=Math.floor(innerHeight*DPR);
-    c.style.width=innerWidth+'px'; c.style.height=innerHeight+'px';
-    stars=[]; var n=Math.min(280,Math.floor(innerWidth*innerHeight/8500));
-    for(var i=0;i<n;i++) stars.push({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.1+0.2)*DPR,a:Math.random()*0.5+0.12,tw:Math.random()*Math.PI*2});
-  }
-  var T=(1+Math.sqrt(5))/2;
-  var V=[[-1,T,0],[1,T,0],[-1,-T,0],[1,-T,0],[0,-1,T],[0,1,T],[0,-1,-T],[0,1,-T],[T,0,-1],[T,0,1],[-T,0,-1],[-T,0,1]];
-  var E=[[0,1],[0,5],[0,7],[0,10],[0,11],[1,5],[1,7],[1,8],[1,9],[2,3],[2,4],[2,6],[2,10],[2,11],[3,4],[3,6],[3,8],[3,9],[4,5],[4,9],[4,11],[5,9],[5,11],[6,7],[6,8],[6,10],[7,8],[7,10],[8,9],[10,11]];
-  var ang=0, tm=0;
-  function draw(){
-    tm+=0.016; ctx.clearRect(0,0,W,H);
-    for(var i=0;i<stars.length;i++){ var s=stars[i]; var a=s.a*(0.6+0.4*Math.sin(tm*1.5+s.tw));
-      ctx.fillStyle='rgba(216,194,154,'+a.toFixed(3)+')'; ctx.fillRect(s.x,s.y,s.r,s.r); }
-    if(!reduce) ang+=0.0022;
-    var cx=W*0.60, cy=H*0.40, R=Math.min(W,H)*0.17;
-    var ca=Math.cos(ang),sa=Math.sin(ang),cb=Math.cos(ang*0.6),sb=Math.sin(ang*0.6);
-    function proj(v){ var x=v[0],y=v[1],z=v[2]; var x1=x*ca-z*sa,z1=x*sa+z*ca; var y1=y*cb-z1*sb,z2=y*sb+z1*cb; var p=3/(3+z2); return [cx+x1*R*p, cy+y1*R*p]; }
-    ctx.strokeStyle='rgba(121,198,201,0.10)'; ctx.lineWidth=DPR; ctx.beginPath();
-    for(var e=0;e<E.length;e++){ var A=proj(V[E[e][0]]),B=proj(V[E[e][1]]); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); }
-    ctx.stroke();
-    ctx.fillStyle='rgba(209,26,33,0.45)';
-    for(var k=0;k<V.length;k++){ var P=proj(V[k]); ctx.beginPath(); ctx.arc(P[0],P[1],1.5*DPR,0,7); ctx.fill(); }
-    requestAnimationFrame(draw);
-  }
-  resize(); addEventListener('resize',resize); requestAnimationFrame(draw);
 })();
 </script>
 </body>
